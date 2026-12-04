@@ -507,3 +507,7 @@ if minetest.get_modpath("x_farming") then
 		{"x_farming:kiwi_sapling", x_farming.grow_sapling, "soil"},
 	})
 end
+
+if minetest.get_modpath("naturalbiomes") then
+	naturalbiomes.on_bonemeal_loaded()
+end
