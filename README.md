@@ -37,7 +37,7 @@ Dependencies: default
 
 Optional Dependencies: farming, ethereal, moretrees, lucky_block, moretrees, flowers, dye, ferns, dryplants, df_trees, df_farming, df_primordial_items, everness
 
-Lucky Blocks: 6
+Lucky Blocks: 7
 
 #### API
 
@@ -192,6 +192,14 @@ https://forum.minetest.net/viewtopic.php?f=9&t=16446
 * Recipe changes, player bones craft into 2x bones, bones must be cooked to
   give bonemeal
 * Added bushes_classic support
+
+## Version 1.8
+
+* Add Ethereal mushroom and mangrove support
+* Add Farming Redo kiwi support
+* Tweak n Tidy code
+* Update textures and add new sfx
+* Use next_plant when found in crops
 
 ## LICENSE
 

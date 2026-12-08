@@ -4,12 +4,28 @@
 if core.get_modpath("animalmaterials") then
 
 	core.register_craft({
+		output = "bonemeal:bonemeal 2", recipe = {{"animalmaterials:bone"}}
+	})
+end
+
+-- convert bonified bone-meal and fertilizer
+
+if core.get_modpath("bonified") then
+
+	core.register_craft({
 		output = "bonemeal:bonemeal 2",
-		recipe = {{"animalmaterials:bone"}}
+		recipe = {{"bonified:bone_meal", "bonified:bone_meal"}}
+	})
+
+	core.register_craft({
+		output = "bonemeal:fertiliser 2",
+		recipe = {{"bonified:fertilizer", "bonified:fertilizer"}}
 	})
 end
 
 -- default additions
+
+local flowers = {}
 
 if core.get_modpath("default") then
 
@@ -62,8 +78,6 @@ if core.get_modpath("default") then
 		"default:dry_grass_5", "", ""
 	}
 
-	local flowers = {}
-
 	-- add flowers from other mods
 	core.after(0.1, function()
 
@@ -74,19 +88,20 @@ if core.get_modpath("default") then
 			and not node:find("waterlily")
 			and not node:find("seaweed")
 			and not node:find("xdecor:potted_")
-			and not node:find("df_farming:") then
+			and not node:find("df_farming:")
+			and not node:find("xnether:") then
 				flowers[#flowers + 1] = node
 			end
 		end
 	end)
 
 	bonemeal:add_deco({
-		{"default:dirt", bonemeal.green_grass, flowers},
+		{"default:dirt", green_grass, flowers},
 		{"default:dirt_with_grass", green_grass, flowers},
 		{"default:dry_dirt", dry_grass, {}},
 		{"default:dry_dirt_with_dry_grass", dry_grass, {}},
 		{"default:dirt_with_dry_grass", dry_grass, flowers},
-		{"default:sand", {}, {"default:dry_shrub", "", "", ""} },
+		{"default:sand", {}, {"default:dry_shrub", "", "", "", "default:marram_grass_1"} },
 		{"default:desert_sand", {}, {"default:dry_shrub", "", "", ""} },
 		{"default:silver_sand", {}, {"default:dry_shrub", "", "", ""} },
 		{"default:dirt_with_rainforest_litter", {}, {"default:junglegrass", "", "", ""} },
@@ -97,7 +112,9 @@ end
 
 -- default farming crops
 
-if farming then
+local mod_farming = core.get_modpath("farming")
+
+if mod_farming and farming then
 
 	bonemeal:add_crop({
 		{"farming:cotton_", 8, "farming:seed_cotton"},
@@ -107,7 +124,7 @@ end
 
 -- farming redo crops
 
-if farming and farming.mod and farming.mod == "redo" then
+if mod_farming and farming and farming.mod == "redo" then
 
 	bonemeal:add_crop({
 		{"farming:tomato_", 8},
@@ -151,6 +168,10 @@ if farming and farming.mod and farming.mod == "redo" then
 		{"farming:ginger_", 4},
 		{"ethereal:strawberry_", 8}
 	})
+
+	bonemeal:add_sapling({
+		{"farming:kiwi_sapling", farming.grow_kiwi_vine, "soil"}
+	})
 end
 
 -- ethereal crops, saplings and grass
@@ -180,24 +201,35 @@ if core.get_modpath("ethereal") then
 		{"ethereal:sakura_sapling", ethereal.grow_sakura_tree, "soil"},
 		{"ethereal:lemon_tree_sapling", ethereal.grow_lemon_tree, "soil"},
 		{"ethereal:olive_tree_sapling", ethereal.grow_olive_tree, "soil"},
-		{"ethereal:basandra_bush_sapling", ethereal.grow_basandra_bush, "soil"}
+		{"ethereal:basandra_bush_sapling", ethereal.grow_basandra_bush, "soil"},
+		{"ethereal:mangrove_sapling", ethereal.grow_mangrove_tree, "soil"},
+		{"ethereal:poplar_sapling", ethereal.grow_poplar_tree, "soil"}
 	})
 
 	local grass = {"default:grass_3", "default:grass_4", "default:grass_5", ""}
 
 	bonemeal:add_deco({
-		{"ethereal:crystal_dirt", {"ethereal:crystalgrass", "", "", "", ""}, {}},
-		{"ethereal:fiery_dirt", {"ethereal:dry_shrub", "", "", "", ""}, {}},
-		{"ethereal:prairie_dirt", grass, {"flowers:dandelion_white",
-			"flowers:dandelion_yellow", "flowers:geranium", "flowers:rose",
-			"flowers:tulip", "flowers:viola", "ethereal:strawberry_7"}},
-		{"ethereal:gray_dirt", {}, {"ethereal:snowygrass", "", ""}},
-		{"ethereal:cold_dirt", {}, {"ethereal:snowygrass", "", ""}},
+		{"ethereal:crystal_dirt", {}, {"ethereal:crystalgrass"}},
+		{"ethereal:fiery_dirt", {}, {"ethereal:dry_shrub"}},
+		{"ethereal:prairie_dirt", grass, {"flowers:rose", "bakedclay:thistle",
+			"flowers:dandelion_yellow", "flowers:viola", "ethereal:strawberry_7"}},
+		{"ethereal:gray_dirt", {"ethereal:snowygrass", "", ""},
+			{"", "", "", "flowers:chrysanthemum_green", "flowers:dandelion_white"}},
+		{"ethereal:cold_dirt", {"default:grass_4", "default:fern_1", "default:fern_2",
+			"default:fern_3", ""}, {"flowers:viola", "bakedclay:delphinium", "", ""}},
 		{"ethereal:mushroom_dirt", {}, {"flowers:mushroom_red", "flowers:mushroom_brown",
-				"ethereal:spore_grass", "ethereal:spore_grass", "", "", ""}},
-		{"ethereal:jungle_dirt", grass, {"default:junglegrass", "", "", ""}},
-		{"ethereal:grove_dirt", grass, {"ethereal:fern", "", "", ""}},
-		{"ethereal:bamboo_dirt", grass, {}}
+			"ethereal:spore_grass", "ethereal:spore_grass", "", "", ""}},
+		{"ethereal:jungle_dirt", {"default:junglegrass", "", "", ""},
+			{"flowers:geranium", "", ""}},
+		{"ethereal:grove_dirt", grass, {"ethereal:fern", "", "flowers:tulip",
+			"flowers:geranium"}},
+		{"ethereal:bamboo_dirt", grass, {"ethereal:lilac", "flowers:geranium", "", ""}},
+		{"ethereal:mud", {"default:fern_1", "default:fern_2", "default:fern_3", "", "",
+			"default:grass_5", "default:junglegrass", "bakedclay:mannagrass"},
+			{"", "", "flowers:geranium"}},
+		{"ethereal:tawny_dirt", {"ethereal:tawny_grass", "", ""}, {"ethereal:shrub_red",
+			"flowers:viola", "flowers:dandelion_yellow"}},
+		{"ethereal:magical_dirt", {"ethereal:magical_grass", "", "", ""}, flowers}
 	})
 end
 
@@ -444,6 +476,9 @@ end
 
 if core.get_modpath("everness") then
 
+-- wait until mods loaded, grab everness global directly (to save dependency circle)
+core.after(0, function() ; local Everness = rawget(_G, "Everness")
+
 	bonemeal:add_sapling({
 		{"everness:baobab_sapling", Everness.grow_baobab_tree, "soil"},
 		{"everness:coral_tree_bioluminescent_sapling",
@@ -461,6 +496,7 @@ if core.get_modpath("everness") then
 		{"everness:sequoia_tree_sapling", Everness.grow_sequoia_tree, "soil"},
 		{"everness:willow_tree_sapling", Everness.grow_willow_tree, "soil"}
 	})
+end)
 end
 
 -- bush classic fruit
@@ -470,16 +506,57 @@ if core.get_modpath("bushes_classic") then
 	local function grow_bush(pos)
 
 		local meta = core.get_meta(pos)
-		local bush_name = meta:get_string("bush_type")
+		local bush_name = meta and meta:get_string("bush_type")
 
-		-- only change if meta found
-		if meta and bush_name then
-			core.swap_node(pos, {name = "bushes:" .. bush_name .. "_bush"})
-		end
+		if not bush_name or bush_name == "" then bush_name = "blueberry" end
+
+		core.swap_node(pos, {name = "bushes:" .. bush_name .. "_bush"})
 	end
 
+	bonemeal:add_sapling({ {"bushes:fruitless_bush", grow_bush, "soil"} })
+end
+
+-- helper function to reduce node timer to 1 second
+
+local function reduce_timer(pos)
+	core.get_node_timer(pos):start(1) -- reduce timer to 1 second for quick grow
+end
+
+-- nether (custom function for xnether trees for both separate mod and xanadu)
+
+if core.get_modpath("nether") then
+
 	bonemeal:add_sapling({
-		{"bushes:fruitless_bush", grow_bush, "soil"},
+		{"xnether:purple_sapling", reduce_timer, "nether:rack", true},
+		{"xnether:blue_sapling", reduce_timer, "nether:rack_deep", true}
+	})
+end
+
+-- natural biomes
+
+if core.get_modpath("naturalbiomes") then
+
+	bonemeal:add_sapling({
+		{"naturalbiomes:alder_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:palm_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:pine_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:birch_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:olive_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:acacia_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:bamboo_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:banana_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:willow_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:junpier_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:outback_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:alppine1_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:alppine2_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:med_bush_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:beach_bush_sapling", reduce_timer, "sand"},
+		{"naturalbiomes:outback_buch_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:alpine_cowberry_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:bushland_hazelnutbush_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:bushland_wildrosebush_sapling", reduce_timer, "soil"},
+		{"naturalbiomes:bushland_blackberrybush_sapling", reduce_timer, "soil"}
 	})
 end
 
